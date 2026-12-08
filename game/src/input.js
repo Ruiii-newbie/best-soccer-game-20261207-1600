@@ -1,5 +1,7 @@
 // Senja Strikers — input: keyboard and mouse, with shot charging.
 // One clear job: turn keys and clicks into player intentions.
+// The autopilot (capture.js) drives the same object by writing its keys,
+// so a computer-played match exercises the exact input path a human uses.
 (function (global) {
   'use strict';
 
@@ -14,8 +16,6 @@
       mouseX: 0,
       mouseY: 0,
       mouseDown: false,
-      // Aftertouch: held direction while a shot flies (set by the match).
-      bendHeld: 0,
     };
 
     function keyOf(e) {
@@ -93,6 +93,8 @@
   }
 
   // Aftertouch direction held right now: -1, 0 or 1 (left/right keys).
+  // While a shot flies the carrier is not being moved, so the same keys
+  // that steer a man steer the ball instead.
   function bendDirection(input) {
     var k = input.keys;
     var left = k['ArrowLeft'] || k['a'];

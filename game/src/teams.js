@@ -6,12 +6,14 @@
   var CONFIG = global.SENJA_CONFIG;
 
   function makePlayer(teamIndex, spotIndex, team, attackRight) {
-    var spot = CONFIG.formation[spotIndex];
+    var spots = teamIndex === 0 ? CONFIG.formation : CONFIG.formationAway;
+    var spot = spots[spotIndex];
     return {
       team: teamIndex,
       index: spotIndex,
       role: spot.role,
       number: spotIndex + 1,
+      name: spot.name,
       homeX: spot.x, // fraction across the pitch from own goal
       homeY: spot.y,
       x: 0,
@@ -28,6 +30,16 @@
     };
   }
 
+  function makeTeams() {
+    return CONFIG.teams.map(function (team, i) {
+      var players = [];
+      for (var s = 0; s < 5; s++) {
+        players.push(makePlayer(i, s, team, team.attackRight));
+      }
+      return { def: team, players: players };
+    });
+  }
+
   // Place every player at their formation spot for a kickoff.
   // attackRight: true means this team attacks the right-hand goal.
   function placeKickoff(players, attackRight) {
@@ -41,24 +53,11 @@
       p.facing = attackRight ? 0 : Math.PI;
       p.hasBall = false;
       p.celebrating = 0;
+      p.stamina = Math.min(CONFIG.staminaMax, p.stamina + 30);
     });
   }
 
-  function makeTeams() {
-    var squads = CONFIG.teams.map(function (team, teamIndex) {
-      var players = [];
-      for (var i = 0; i < CONFIG.formation.length; i++) {
-        players.push(makePlayer(teamIndex, i, team, team.attackRight));
-      }
-      return { def: team, players: players };
-    });
-    squads.forEach(function (squad) {
-      placeKickoff(squad.players, squad.def.attackRight);
-    });
-    return squads;
-  }
-
-  // The home spot of a player in pitch pixels, honouring which way they attack.
+  // A player's formation home spot in pitch pixels, for the AI shape.
   function homeSpot(player, team) {
     var pitch = CONFIG.pitch;
     var fx = team.attackRight ? player.homeX : 1 - player.homeX;
@@ -68,9 +67,15 @@
     };
   }
 
+  // "DIMAS #9" — how the goal banner and the full-time scorers list name a man.
+  function playerLabel(player) {
+    return '#' + player.number + ' ' + player.name;
+  }
+
   global.SENJA_TEAMS = {
     makeTeams: makeTeams,
     placeKickoff: placeKickoff,
     homeSpot: homeSpot,
+    playerLabel: playerLabel,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

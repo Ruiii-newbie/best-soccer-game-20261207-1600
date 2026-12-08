@@ -12,7 +12,7 @@
     goalMouth: { top: 300, bottom: 420 }, // y-range of the goal opening
     goalDepth: 26,
 
-    // Match clock: 1 real second of play = 1 game minute.
+    // Match clock: 60 frames of play = 1 game minute, 90 minutes a match.
     matchMinutes: 90,
     halfMinutes: 45,
 
@@ -42,24 +42,32 @@
 
     // 5-a-side: keeper + 2 defenders + 1 midfielder + 1 striker.
     // Formation spots are fractions of the pitch (x from own goal, y across).
+    // Names are the players the crowd chants and the goal banner names.
     formation: [
-      { role: 'keeper', x: 0.04, y: 0.5 },
-      { role: 'defender', x: 0.24, y: 0.28 },
-      { role: 'defender', x: 0.24, y: 0.72 },
-      { role: 'midfielder', x: 0.5, y: 0.5 },
-      { role: 'striker', x: 0.74, y: 0.5 },
+      { role: 'keeper', x: 0.04, y: 0.5, name: 'BIMA' },
+      { role: 'defender', x: 0.24, y: 0.28, name: 'AGUS' },
+      { role: 'defender', x: 0.24, y: 0.72, name: 'DEDI' },
+      { role: 'midfielder', x: 0.5, y: 0.5, name: 'RAKA' },
+      { role: 'striker', x: 0.74, y: 0.5, name: 'DIMAS' },
+    ],
+    formationAway: [
+      { role: 'keeper', x: 0.04, y: 0.5, name: 'KARSA' },
+      { role: 'defender', x: 0.24, y: 0.28, name: 'TIMO' },
+      { role: 'defender', x: 0.24, y: 0.72, name: 'NARA' },
+      { role: 'midfielder', x: 0.5, y: 0.5, name: 'ELANG' },
+      { role: 'striker', x: 0.74, y: 0.5, name: 'BARA' },
     ],
 
-    playerRadius: 13,
-    ballRadius: 7,
+    playerRadius: 17,
+    ballRadius: 8,
     playerSpeed: 2.7,
-    sprintSpeed: 3.8,
+    sprintSpeed: 3.9,
     keeperSpeed: 3.1,
     ballFriction: 0.984,
     ballMaxSpeed: 14,
     passSpeed: 8.5,
     shotMinSpeed: 6,
-    shotMaxSpeed: 13,
+    shotMaxSpeed: 13.5,
     // Aftertouch: sideways acceleration while the ball flies, per frame.
     aftertouchAccel: 0.16,
     aftertouchDecay: 0.97,
@@ -72,10 +80,17 @@
     tiredSpeedFactor: 0.72,
 
     // Possession and tackling.
-    controlRadius: 20,
-    tackleRadius: 17,
+    controlRadius: 22,
+    tackleRadius: 19,
     tackleCooldownFrames: 45,
     dribblePush: 0.55,
+
+    // Fouls: a tackle from behind the carrier can be a foul, and a foul is
+    // a free kick — at most 3 a match, at least 10 game-minutes apart.
+    maxFreeKicks: 3,
+    foulGapFrames: 600,
+    foulBehindDot: -0.25,
+    foulChance: 0.55,
 
     // AI.
     aiChaseRadius: 260,
@@ -83,7 +98,7 @@
     keeperReactRadius: 220,
 
     // Crowd.
-    crowdRows: 2,
+    crowdRows: 4,
   };
 
   global.SENJA_CONFIG = CONFIG;

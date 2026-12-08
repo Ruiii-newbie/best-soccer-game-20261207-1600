@@ -67,7 +67,7 @@
     }
 
     ball.trail.push({ x: ball.x, y: ball.y });
-    if (ball.trail.length > 14) ball.trail.shift();
+    if (ball.trail.length > 16) ball.trail.shift();
 
     var top = pitch.y + r;
     var bottom = pitch.y + pitch.h - r;
@@ -108,6 +108,7 @@
   }
 
   // Kick the ball from (x, y) toward an angle with a given speed.
+  // bend: -1..1, applied from the kick; 0 means a straight ball.
   function kick(ball, x, y, angle, speed, teamIndex, bend) {
     ball.x = x;
     ball.y = y;

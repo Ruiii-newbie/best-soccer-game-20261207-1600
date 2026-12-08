@@ -20,6 +20,27 @@ if (!existsSync(join(here, 'game', 'index.html'))) {
   process.exit(1);
 }
 
+// The scorer refuses more than 4 screenshots or one over 256 KiB, so check
+// the dossier shots up front instead of handing in an entry it must refuse.
+import { readdirSync, statSync } from 'node:fs';
+const shotDir = join(here, 'screenshots');
+if (existsSync(shotDir)) {
+  const shots = readdirSync(shotDir).filter((f) => !f.startsWith('.'));
+  if (shots.length < 3 || shots.length > 4) {
+    console.error(`main.ts: expected 3-4 screenshots, found ${shots.length}`);
+    process.exitCode = 1;
+    process.exit(1);
+  }
+  for (const shot of shots) {
+    const bytes = statSync(join(shotDir, shot)).size;
+    if (bytes > 262144) {
+      console.error(`main.ts: screenshot ${shot} is ${bytes} bytes, over the 256 KiB cap`);
+      process.exitCode = 1;
+      process.exit(1);
+    }
+  }
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });

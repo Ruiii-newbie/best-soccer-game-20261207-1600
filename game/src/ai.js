@@ -1,5 +1,6 @@
-// Senja Strikers — AI: chasing, supporting, pressing, keeping.
-// One clear job: where each computer-controlled player runs to.
+// Senja Strikers — AI: chasing, supporting, pressing, keeping, set pieces.
+// One clear job: where each computer-controlled player runs to, and where
+// a free-kick taker aims.
 (function (global) {
   'use strict';
 
@@ -35,6 +36,22 @@
     return { player: best, distance: bestD };
   }
 
+  // Where a free-kick taker aims: the corner far from the keeper, with a
+  // bend toward that corner so the ball curls around the wall.
+  function freeKickAim(ball, squads, attackingTeam) {
+    var pitch = CONFIG.pitch;
+    var mouth = CONFIG.goalMouth;
+    var goalX = attackGoalX(squads[attackingTeam].def);
+    var keeper = squads[1 - attackingTeam].players[0];
+    var cy = pitch.y + pitch.h / 2;
+    var farCornerY = keeper.y > cy ? mouth.top + 26 : mouth.bottom - 26;
+    // Bend toward the corner: for a shot flying right, +1 bends down (+y).
+    var flyingRight = goalX > ball.x;
+    var bendDown = farCornerY > ball.y;
+    var bend = flyingRight === bendDown ? 1 : -1;
+    return { x: goalX, y: farCornerY, bend: bend * 0.7 };
+  }
+
   // Decide a movement target for one AI player.
   // Returns { x, y, sprint } — the spot to run toward.
   function decideMove(player, team, squads, ball, state) {
@@ -42,7 +59,6 @@
     var mouth = CONFIG.goalMouth;
     var home = global.SENJA_TEAMS.homeSpot(player, team);
     var mySquad = squads[player.team];
-    var foeSquad = squads[1 - player.team];
     var myGoalX = ownGoalX(team);
     var atkGoalX = attackGoalX(team);
     var ballMovingToUs = ball.vx !== 0 && ((atkGoalX > myGoalX) === (ball.vx < 0));
@@ -116,6 +132,7 @@
     nearestTo: nearestTo,
     ownGoalX: ownGoalX,
     attackGoalX: attackGoalX,
+    freeKickAim: freeKickAim,
     distance: distance,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
